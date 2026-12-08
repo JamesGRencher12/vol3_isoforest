@@ -199,6 +199,29 @@ conflict_shap = shap_values[:, :, 1] if shap_values.ndim == 3 else shap_values[1
 # Plot summary showing both importance AND positive/negative direction
 shap.summary_plot(conflict_shap, X_test)
 
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+
+# 1. Scale features so coefficients are directly comparable
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# 2. Fit Logistic Regression (matching your balanced class weight)
+log_model = LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)
+log_model.fit(X_train_scaled, y_train)
+
+# 3. Extract coefficients and odds ratios
+coef_df = pd.DataFrame({
+    "feature": features,
+    "coefficient (log-odds)": log_model.coef_[0],
+    "odds_ratio": np.exp(log_model.coef_[0])
+}).sort_values("coefficient (log-odds)", ascending=False)
+
+print("\nLOGISTIC REGRESSION COEFFICIENTS")
+print(coef_df.to_string(index=False))
+
+
 
 # 8. SAVE PREDICTIONS
 
