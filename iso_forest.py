@@ -43,8 +43,8 @@ features = [
     "agriculture",
     "secondary_education",
     "life_expectancy",
-    "conflict",
-    "battle_deaths",
+    # "conflict",
+    # "battle_deaths",
     "previous_conflict",
     "previous_deaths"
 ]
@@ -185,6 +185,19 @@ permutation = pd.DataFrame({
 
 print("\nTEST-SET PERMUTATION IMPORTANCE")
 print(permutation.to_string(index=False))
+
+import shap
+
+# Calculate SHAP values on the test set
+explainer = shap.TreeExplainer(rf_model)
+shap_values = explainer.shap_values(X_test)
+
+# For binary classification in newer SHAP versions, index [:, :, 1] gets the "Conflict" class
+# (If you get a shape error, use shap_values[1] instead)
+conflict_shap = shap_values[:, :, 1] if shap_values.ndim == 3 else shap_values[1]
+
+# Plot summary showing both importance AND positive/negative direction
+shap.summary_plot(conflict_shap, X_test)
 
 
 # 8. SAVE PREDICTIONS
