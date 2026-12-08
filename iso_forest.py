@@ -42,11 +42,11 @@ features = [
     "food_imports",
     "agriculture",
     "secondary_education",
-    "life_expectancy",
+    "life_expectancy"
     # "conflict",
     # "battle_deaths",
-    "previous_conflict",
-    "previous_deaths"
+    # "previous_conflict",
+    # "previous_deaths"
 ]
 
 # Keep rows with known outcomes
